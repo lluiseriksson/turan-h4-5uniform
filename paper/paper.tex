@@ -98,13 +98,13 @@ Consequently, writing $T_{3,\mathrm{cert}}(n) := \max\!\big(0, \lceil (1 - \oper
 \begin{enumerate}
   \item For \emph{every integer $n \ge 8$}, $\lfloor \operatorname{env}(n)\binom{n}{5} \rfloor$ strictly beats Markstr\"om--Thomassen's finite-$n$ bound $\lfloor n^5/300 \rfloor$ from~\eqref{eq:mt21}.
   \item For \emph{every integer $n \ge 17$}, $T_{3,\mathrm{cert}}(n)$ strictly exceeds the iterated Katona--Nemetz--Simonovits / Sch\"onheim lower bound $T_{3,\mathrm{KNS}}(n)$ initialized from the exact value $T_3(8,6,5) = 30$.
-  \item For \emph{every integer $n \ge 74$}, $\operatorname{env}(n) < 2/5$ and $T_{3,\mathrm{cert}}(n) > \lceil \frac{3}{5}\binom{n}{5} \rceil$ (strictly beating Sidorenko's asymptotic limit at finite $n$). Moreover, $\operatorname{env}(n) < 0.395$ for all $n \ge 139$ and $\operatorname{env}(n) < 0.391$ for all $n \ge 571$.
+  \item For \emph{every integer $n \ge 74$}, $\operatorname{env}(n) < 2/5$ and $T_{3,\mathrm{cert}}(n) > \lceil \frac{3}{5}\binom{n}{5} \rceil$ (strictly beating Sidorenko's asymptotic limit at finite $n$). Moreover, $\operatorname{env}(n) < 0.395$ for all $n \ge 139$ and $\operatorname{env}(n) < 0.391$ for all $n \ge 571$ (Figure~\ref{fig:bounds}).
 \end{enumerate}
 \end{theorem}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/turan_h4_5_bounds.pdf}
+  \includegraphics[width=\textwidth]{../figures/turan_h4_5_bounds.pdf}
   \caption{(a)~Certified single-term finite-$n$ envelope $\operatorname{env}(n)$ from~\eqref{eq:finite-n} versus Markstr\"om--Thomassen~\eqref{eq:mt21}, iterated KNS/Sch\"onheim from $T_3(8,6,5)=30$, and Sidorenko's 1982 asymptotic bound $2/5$, highlighting exact crossovers at $n = 17$ and $n = 74$. (b)~Progression of certified/published upper bounds on $\pi(H_4^5)$ from elementary averaging and link reduction to our $N=7$ certified bound $0.389769$.}
   \label{fig:bounds}
 \end{figure}
@@ -191,7 +191,7 @@ Table~\ref{tab:milestones} records exact certified milestone bounds for $\ex(n, 
   \setlength{\tabcolsep}{5.0pt}
   \begin{tabular}{@{}rrrrrr@{}}
     \toprule
-    $n$ & $\operatorname{env}(n)$ & $T_{3,\mathrm{cert}}(n)$ & $T_{3,\mathrm{KNS}}(n)$ & $\lceil \frac{3}{5}\binom{n}{5}\rceil$ & Gain vs.\ Sidorenko \\
+    $n$ & $\operatorname{env}(n)$ & $T_{3,\mathrm{cert}}(n)$ & $T_{3,\mathrm{KNS}}(n)$ & $\lceil \frac{3}{5}\binom{n}{5}\rceil$ & Gain vs.\ Best Prior \\
     \midrule
     $17$   & $0.45292339$ & $3{,}386$                    & $3{,}358$                    & $3{,}713$                    & $+28$ (vs.\ KNS) \\
     $25$   & $0.42633200$ & $30{,}479$                   & $28{,}840$                   & $31{,}878$                   & $+1{,}639$ (vs.\ KNS) \\

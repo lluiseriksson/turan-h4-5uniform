@@ -276,7 +276,7 @@ theorem milestone_T3_200  : ourT3Cert 200  = 1538252686     ∧ sidT3 200 = 1521
 theorem milestone_T3_500  : ourT3Cert 500  = 155399317498   ∧ sidT3 500 = 153146812560 := by decide
 theorem milestone_T3_1000 : ourT3Cert 1000 = 5028818726174  ∧ sidT3 1000 = 4950174750120 := by decide
 
-/-! ## 6. UNCONDITIONAL ALL-n MARKSTROM-THOMASSEN (2021) COR. 3.9 DOMINATION (n >= 8) -/
+/-! ## 7. UNCONDITIONAL ALL-n MARKSTROM-THOMASSEN (2021) COR. 3.9 DOMINATION (n >= 8) -/
 
 theorem falling5_lt_pow5 (n : Nat) (hn : n ≥ 8) :
     falling5 n < n * n * n * n * n := by

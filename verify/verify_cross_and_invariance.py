@@ -310,10 +310,13 @@ def main():
         (2, 3, 4, 5, 7), (2, 4, 5, 6, 7),
     ]
     assert len(witness_n8_e26) == 26 and len(set(witness_n8_e26)) == 26
+    for e in witness_n8_e26:
+        assert len(e) == 5 and len(set(e)) == 5 and list(e) == sorted(e) and all(0 <= v < 8 for v in e)
     w_set = set(witness_n8_e26)
     for six in itertools.combinations(range(8), 6):
         cnt = sum(1 for e in itertools.combinations(six, 5) if e in w_set)
         assert cnt <= 3, f"Witness violates H_4^5-freeness on {six}: {cnt} edges"
+    exact_finite_n_audit(ev, 8, w_set)
     assert math.comb(8, 5) - 26 == 30
     print(f"[PASS] Zero-float proof of ex(8, H_4^5) = 26 and T_3(8,6,5) = 30 via KNS + explicit 26-edge witness ({int(time.time()-t0)}s).", flush=True)
 
