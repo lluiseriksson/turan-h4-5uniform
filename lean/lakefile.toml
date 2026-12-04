@@ -1,0 +1,6 @@
+name = "turan-h4-5uniform"
+version = "0.1.0"
+defaultTargets = ["TuranH4FiveUniform"]
+
+[[lean_lib]]
+name = "TuranH4FiveUniform"

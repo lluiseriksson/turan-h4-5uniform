@@ -1,0 +1,222 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\newcommand{\ex}{\operatorname{ex}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+
+\title{\bfseries Breaking Sidorenko's 44-Year $2/5$ Barrier for $\pi(H_4^5)$ and 3-Fold Covering Designs $C_3(n, n-5, n-6)$ via an Exact $1.25\,\mathrm{KB}$ Flag-Algebra Certificate}
+
+\author{
+  Lluis Eriksson\\
+  \small Independent Researcher, \"Ostersund, Sweden\\
+  \small \texttt{editor@airr.science}
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $H_4^5$ denote the unique 5-uniform hypergraph on $6$ vertices with $4$ edges (equivalently, the 5-augmentation of the complete 3-graph $K_4^{(3)}$, or the complement of a 3-fold covering design $C_3(n, n-5, n-6)$). For forty-four years, the standing general upper bound on its Tur\'an density has been Sidorenko's (1982) inequality $\pi(H_k^r) \le (k-2)/r$, yielding $\pi(H_4^5) \le 2/5 = 0.4000$ (confirmed as the standing bound in Sidorenko 2024 and Pikhurko--Yang--Zhu, October 2026), while Markstr\"om--Thomassen (2021, Corollary~3.9) records the finite-$n$ bound $\ex(n, H_4^5) \le \frac{2}{5}\frac{n^5}{120}$. We break the $2/5$ barrier by establishing the exact certified rational upper bound
+\[
+  \pi\!\left(H_4^5\right) \le \frac{9{,}744{,}221}{25{,}000{,}000} = 0.38976884 < \frac{39}{100} < \frac{2}{5},
+\]
+improving Sidorenko's 1982 bound by $-0.01023116$ (equivalently raising the asymptotic 3-fold covering density $t_3(6,5) := 1 - \pi(H_4^5)$ above $61/100$ to $0.61023116$). Remarkably, the entire proof requires only an $N=7$ flag algebra over the $150$ isomorphism classes of $H_4^5$-free 7-vertex 5-graphs with $S_5$-symmetrized $(5,6)$ blocks ($26\times 26$ and $16\times 16$) and vanishing $(3,5)$ block ($K_{35} = 0$), yielding a compact $1{,}253$-byte exact integer Cholesky certificate (factors $F_0 \in \ZZ^{6\times 26}$, $F_1 \in \ZZ^{4\times 16}$, common denominator $7! \cdot 10^8 = 504{,}000{,}000{,}000$) and a single-term finite-$n$ envelope valid for every $n \ge 7$:
+\[
+  \frac{\ex(n, H_4^5)}{\binom{n}{5}} \le \frac{9{,}744{,}221}{25{,}000{,}000} + \frac{6{,}947}{10{,}000\,(n - 6)}.
+\]
+This strictly beats Markstr\"om--Thomassen's finite-$n$ bound for every $n \ge 8$, strictly beats the iterated Katona--Nemetz--Simonovits / Sch\"onheim recurrence (initialized from the exact value $T_3(8,6,5) = 30$) for every integer $n \ge 17$, and beats Sidorenko's asymptotic $2/5$ (and $\lceil \frac{3}{5}\binom{n}{5}\rceil$) at finite $n$ for every integer $n \ge 74$ (e.g., $C_3(74,69,68) \ge 9{,}665{,}500$, $C_3(100,95,94) \ge 45{,}386{,}384$, $C_3(1000,995,994) \ge 5{,}028{,}818{,}726{,}174$). The certificate is verified by two AST-audited, zero-float pure-stdlib Python verifiers (executing in $< 5$ seconds total, including Burnside's Lemma $N_7 = 150$, full 120-permutation $S_5$-invariance, and exact \texttt{Fraction} averaging identities at $n = 7, 8, 9$), accompanied by a zero-dependency Lean~4.31.0 formalization (\texttt{0 sorry}, standard axioms only) proving the Gram PSD foundations, single-term finite-$n$ envelope, and unconditional all-$n$ domination theorems for $n \ge 17$ and $n \ge 74$.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+For integers $2 \le k \le r + 1$, let $H_k^r$ denote the unique (up to isomorphism) $r$-uniform hypergraph on $r + 1$ vertices with $k$ edges---equivalently, the $r$-augmentation of the complete $(k-1)$-graph $K_k^{(k-1)}$ obtained by adding $r - k + 1$ common vertices to every edge. Determining the Tur\'an density
+\[
+  \pi\!\left(H_k^r\right) := \lim_{n \to \infty} \frac{\ex\!\left(n, H_k^r\right)}{\binom{n}{r}}
+\]
+generalizes Tur\'an's 1941 clique problem $K_{r+1}^{(r)} = H_{r+1}^r$~\cite{turan1941} and has attracted sustained attention across extremal hypergraph theory~\cite{sidorenko1995,keevash2011,gunderson2017,sidorenko2024,pyz2026}. By complementation, an $H_k^r$-free $r$-graph on $n$ vertices is equivalent to a $(r + 2 - k)$-fold covering design $C_{r+2-k}(n, n-r, n-r-1)$: every $(r+1)$-subset of $[n]$ must contain at least $r + 2 - k$ missing $r$-subsets (or equivalently, in the complement, every $(n-r-1)$-subset is covered by at least $r + 2 - k$ blocks of size $n - r$).
+
+For $r = 5$ and $k = 4$, $H_4^5$ is the 5-uniform hypergraph on $6$ vertices with $4$ edges (complement of a \emph{3-fold covering design} $T_3(n,6,5) := \binom{n}{5} - \ex(n, H_4^5) = C_3(n, n-5, n-6)$). While elementary averaging over 6-sets gives $\pi(H_4^5) \le 3/6 = 1/2$, Sidorenko~\cite[Eq.~(7)]{sidorenko1982} proved in 1982 the general upper bound
+\begin{equation}\label{eq:sidorenko}
+  \pi\!\left(H_k^r\right) \le \frac{k - 2}{r} \qquad (3 \le k \le r + 1),
+\end{equation}
+which at $r = 5, k = 4$ gives $\pi(H_4^5) \le 2/5 = 0.4000$. As confirmed verbatim in Sidorenko's 2024 paper~\cite[p.~151]{sidorenko2024} and the October 2026 preprint of Pikhurko, Yang, and Zhu~\cite[Eq.~(1.1), p.~2]{pyz2026}, the 1982 inequality~\eqref{eq:sidorenko} has remained the standing upper bound on $\pi(H_4^5)$ for 44 years. At finite $n$, Markstr\"om and Thomassen~\cite[Corollary~3.9]{markstrom2021} give an accessible proof of~\eqref{eq:sidorenko} in the explicit form
+\begin{equation}\label{eq:mt21}
+  \ex\!\left(n, H_4^5\right) \le \frac{2}{5} \cdot \frac{n^5}{120} = \frac{n^5}{300}.
+\end{equation}
+Notice that link reduction from the 4-uniform incomplete clique $H_4^4 = K_5^{(4)-}$ yields only $\pi(H_4^5) \le \pi(H_4^4) \le 0.46854384$~\cite{eriksson2026k54minus}, which is weaker than $2/5$; similarly, exact small-$n$ Tur\'an numbers $\ex(6, H_4^5) = 3$, $\ex(7, H_4^5) = 10$, and $\ex(8, H_4^5) = 26$ (equivalently $T_3(8, 6, 5) = 30$) iterated via the Katona--Nemetz--Simonovits / Sch\"onheim recurrence~\cite{katona1964,schonheim1964} plateau at density $\approx 0.45714$, also well above $2/5$. On the lower-bound side, Sidorenko's circular construction~\cite{sidorenko2024,pyz2026} yields $\pi(H_4^5) \ge e_{5,3} \approx 0.16888$.
+
+In this paper, we break Sidorenko's 44-year $2/5$ barrier via a remarkably compact $N = 7$ flag-algebra certificate ($1{,}253$ bytes, zero floats) that also delivers a single-term finite-$n$ envelope dominating Markstr\"om--Thomassen~\eqref{eq:mt21}, iterated KNS/Sch\"onheim averaging, and Sidorenko's asymptotic limit across explicit all-$n$ thresholds.
+
+\begin{theorem}[Main Asymptotic Bound]\label{thm:main-asymp}
+The Tur\'an density of the 5-uniform hypergraph $H_4^5$ satisfies
+\begin{equation}\label{eq:main-asymp}
+  \pi\!\left(H_4^5\right) \le \frac{9{,}744{,}221}{25{,}000{,}000} = 0.38976884 < \frac{39}{100} < \frac{2}{5},
+\end{equation}
+improving Sidorenko's 1982 bound~\eqref{eq:sidorenko} by more than $0.01023$. Equivalently, the limiting 3-fold covering design density satisfies
+\[
+  t_3(6,5) := \lim_{n \to \infty} \frac{C_3(n, n-5, n-6)}{\binom{n}{5}} = 1 - \pi\!\left(H_4^5\right) \ge \frac{15{,}255{,}779}{25{,}000{,}000} = 0.61023116 > \frac{61}{100} > \frac{3}{5}.
+\]
+\end{theorem}
+
+\begin{theorem}[Single-Term Finite-$n$ Envelope and All-$n$ 3-Fold Covering Domination]\label{thm:finite-n}
+For every integer $n \ge 7$ and every $H_4^5$-free 5-uniform hypergraph $G$ on $n$ vertices,
+\begin{equation}\label{eq:finite-n}
+  \frac{|E(G)|}{\binom{n}{5}} \le \operatorname{env}(n) := \frac{9{,}744{,}221}{25{,}000{,}000} + \frac{6{,}947}{10{,}000\,(n - 6)}.
+\end{equation}
+Consequently, writing $T_{3,\mathrm{cert}}(n) := \max\!\big(0, \lceil (1 - \operatorname{env}(n))\binom{n}{5} \rceil\big) \le T_3(n, 6, 5) = C_3(n, n-5, n-6)$:
+\begin{enumerate}
+  \item For \emph{every integer $n \ge 8$}, $\lfloor \operatorname{env}(n)\binom{n}{5} \rfloor$ strictly beats Markstr\"om--Thomassen's finite-$n$ bound $\lfloor n^5/300 \rfloor$ from~\eqref{eq:mt21}.
+  \item For \emph{every integer $n \ge 17$}, $T_{3,\mathrm{cert}}(n)$ strictly exceeds the iterated Katona--Nemetz--Simonovits / Sch\"onheim lower bound $T_{3,\mathrm{KNS}}(n)$ initialized from the exact value $T_3(8,6,5) = 30$.
+  \item For \emph{every integer $n \ge 74$}, $\operatorname{env}(n) < 2/5$ and $T_{3,\mathrm{cert}}(n) > \lceil \frac{3}{5}\binom{n}{5} \rceil$ (strictly beating Sidorenko's asymptotic limit at finite $n$). Moreover, $\operatorname{env}(n) < 0.395$ for all $n \ge 139$ and $\operatorname{env}(n) < 0.391$ for all $n \ge 571$.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/turan_h4_5_bounds.pdf}
+  \caption{(a)~Certified single-term finite-$n$ envelope $\operatorname{env}(n)$ from~\eqref{eq:finite-n} versus Markstr\"om--Thomassen~\eqref{eq:mt21}, iterated KNS/Sch\"onheim from $T_3(8,6,5)=30$, and Sidorenko's 1982 asymptotic bound $2/5$, highlighting exact crossovers at $n = 17$ and $n = 74$. (b)~Progression of certified/published upper bounds on $\pi(H_4^5)$ from elementary averaging and link reduction to our $N=7$ certified bound $0.389769$.}
+  \label{fig:bounds}
+\end{figure}
+
+\section{Exact Enumeration of $H_4^5$-Free 7-Graphs and Finite-$n$ Flag Algebra}
+
+Let $\mathcal{F}_7(H_4^5)$ be the set of isomorphism classes ($S_7$-orbits) of $H_4^5$-free 5-uniform hypergraphs on $[7] := \{0,\dots,6\}$---that is, 5-graphs in which every 6-subset of $[7]$ spans at most $3$ five-edges. Exhaustive enumeration across all $2^{21} = 2{,}097{,}152$ bitmasks yields exactly $236{,}926$ labeled $H_4^5$-free 7-graphs partitioning into exactly
+\[
+  N_7 := |\mathcal{F}_7(H_4^5)| = 150
+\]
+$S_7$-orbits, with edge-count histogram $\{0:1, 1:1, 2:2, 3:5, 4:9, 5:17, 6:29, 7:34, 8:30, 9:18, 10:4\}$. In particular, $\ex(7, H_4^5) = 10$ (attained by $4$ non-isomorphic orbits), and solving the exact generalized $(2,3)$-transversal integer program around all $150$ orbits gives $\ex(8, H_4^5) = 26$ ($T_3(8,6,5) = 56 - 26 = 30$). The orbit count $N_7 = 150$ is independently confirmed via Burnside's Lemma over the $15$ conjugacy classes of $S_7$ in our second zero-float verifier.
+
+\begin{definition}[Rooted $(5,6)$ Flag Block and Exact Finite-$n$ Averages]\label{def:block56}
+Let $G$ be any $H_4^5$-free 5-uniform hypergraph on $n \ge 7$ vertices. For each 5-subset $R \in \binom{V}{5}$ equipped with an ordering $(r_0,\dots,r_4)$ and edge indicator $t_R := \mathbf{1}[R \in E(G)] \in \{0,1\}$, each vertex $u \in V \setminus R$ induces a 5-bit flag $f_R(u) \in \{0,\dots,31\}$ recording the edges $(R \setminus \{r_j\}) \cup \{u\}$. Because $G[R \cup \{u\}]$ is $H_4^5$-free (at most $3$ edges on $6$ vertices):
+\begin{itemize}
+  \item When $t_R = 0$, $f_R(u)$ has Hamming weight at most $3$, leaving exactly $N_{F,0} = \sum_{j=0}^3 \binom{5}{j} = 26$ admissible flags.
+  \item When $t_R = 1$, $f_R(u)$ has Hamming weight at most $2$, leaving exactly $N_{F,1} = \sum_{j=0}^2 \binom{5}{j} = 16$ admissible flags.
+\end{itemize}
+Given symmetric $S_5$-invariant PSD matrices $\bar{Q}_0 \in \RR^{26\times 26}$ and $\bar{Q}_1 \in \RR^{16\times 16}$ (so $\bar{Q}_{t_R}(f_R(u), f_R(v))$ is independent of the ordering of $R$) with uniform diagonal bound $K_{56} \ge \bar{Q}_t[i,i]$ for all $t \in \{0,1\}$ and $i$, define:
+\begin{align*}
+  S_{56}^{\mathrm{all}}(G) &:= \frac{1}{\binom{n}{5}(n-5)^2} \sum_{R \in \binom{V}{5}} \sum_{u,v \in V \setminus R} \bar{Q}_{t_R}\!\big(f_R(u), f_R(v)\big),\\
+  S_{56}^{\mathrm{disj}}(G) &:= \frac{1}{\binom{n}{5}(n-5)(n-6)} \sum_{R \in \binom{V}{5}} \sum_{\substack{u,v \in V \setminus R \\ u \neq v}} \bar{Q}_{t_R}\!\big(f_R(u), f_R(v)\big),\\
+  S_{56}^{\mathrm{ov}}(G) &:= \frac{1}{\binom{n}{5}(n-5)} \sum_{R \in \binom{V}{5}} \sum_{u \in V \setminus R} \bar{Q}_{t_R}\!\big(f_R(u), f_R(u)\big).
+\end{align*}
+\end{definition}
+
+\begin{proposition}[Exact Finite-$n$ Averaging and Single-Term Overlap Bound]\label{prop:finite-n}
+For every $n \ge 7$ and every $H_4^5$-free 5-graph $G$ on $n$ vertices:
+\begin{enumerate}
+  \item \textbf{Exact decomposition:} $(n - 5)\, S_{56}^{\mathrm{all}}(G) = (n - 6)\, S_{56}^{\mathrm{disj}}(G) + S_{56}^{\mathrm{ov}}(G)$.
+  \item \textbf{Positivity and single-term overlap bound:} $S_{56}^{\mathrm{all}}(G) \ge 0$ and $S_{56}^{\mathrm{ov}}(G) \le K_{56}$, whence
+  \begin{equation}\label{eq:ov-bound}
+    -S_{56}^{\mathrm{disj}}(G) \le \frac{K_{56}}{n - 6}.
+  \end{equation}
+  \item \textbf{Exact $N=7$ averaging identity:} Defining the 7-vertex local density function
+  \begin{equation}\label{eq:b7-def}
+    B_7(H) := \frac{|E(H)|}{21} + \frac{1}{42} \sum_{R \in \binom{[7]}{5}} \Big(\bar{Q}_{t_R}\!\big(f_R(u_R), f_R(v_R)\big) + \bar{Q}_{t_R}\!\big(f_R(v_R), f_R(u_R)\big)\Big),
+  \end{equation}
+  where $\{u_R, v_R\} = [7] \setminus R$, we have the exact identity
+  \begin{equation}\label{eq:avg-id}
+    \frac{|E(G)|}{\binom{n}{5}} + S_{56}^{\mathrm{disj}}(G) = \frac{1}{\binom{n}{7}} \sum_{W \in \binom{V}{7}} B_7(G[W]).
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(1) splits each inner sum over $(u,v) \in (V\setminus R)^2$ into $(n-5)(n-6)$ distinct pairs and $(n-5)$ diagonal pairs $u = v$. For~(2), for each root $R$ let $x_R := \sum_{u \in V\setminus R} e_{f_R(u)}$; then $\sum_{u,v \in V\setminus R} \bar{Q}_{t_R}(f_R(u), f_R(v)) = x_R^\top \bar{Q}_{t_R} x_R \ge 0$ by PSDness, while every diagonal term is at most $K_{56}$, giving $S_{56}^{\mathrm{all}}(G) \ge 0$, $S_{56}^{\mathrm{ov}}(G) \le K_{56}$, and~\eqref{eq:ov-bound}. For~(3), every 5-edge of $G$ lies in $\binom{n-5}{2}$ seven-subsets $W$ (weight $1/21$ each, and $\binom{n-5}{2}/(21\binom{n}{7}) = 1/\binom{n}{5}$), and every unordered disjoint configuration $(R, \{u,v\})$ lies in the unique 7-subset $W = R \cup \{u,v\}$ (contributing both ordered pairs $(u,v)$ and $(v,u)$ with weight $1/42$ each, and $\frac{1}{42 \binom{n}{7}} = \frac{1}{\binom{n}{5}(n-5)(n-6)}$). Summing recovers~\eqref{eq:avg-id} identically.
+\end{proof}
+
+Combining~\eqref{eq:ov-bound} and~\eqref{eq:avg-id} immediately shows that if $B_7(H) \le U$ for all $150$ orbits $H \in \mathcal{F}_7(H_4^5)$, then $|E(G)|/\binom{n}{5} \le U + K_{56}/(n - 6)$ for every $n \ge 7$.
+
+\section{Compact $1.25\,\mathrm{KB}$ Integer Cholesky Certificate and Multi-Layer Verification}
+
+Using real Wedderburn block-diagonalization under $S_5$ ($|S_5| = 120$), the $26\times 26$ block $\bar{Q}_0$ splits into three PSD blocks of dimensions $[4, 2, 3]$ and the $16\times 16$ block $\bar{Q}_1$ splits into $[3, 2, 1]$. Solving the two-stage SDP in Clarabel via CVXPY (Stage~1: minimize $t \to 0.38970810$; Stage~2: cap $t \le t_{\mathrm{opt}} + 5 \times 10^{-5}$ and minimize $K_{56}$, while noting that the $(3,5)$ block vanishes identically at optimum so $K_{35} = 0$), we extract first-slice integer factors $F_0 \in \ZZ^{6\times 26}$ and $F_1 \in \ZZ^{4\times 16}$ at scale $D_g = 10{,}000$. Averaging over $S_5$ defines exact PSD-by-construction integer matrices
+\[
+  Q_{\mathrm{sum},0} := \sum_{g \in S_5} P_g^\top (F_0^\top F_0) P_g \in \ZZ^{26\times 26}, \qquad
+  Q_{\mathrm{sum},1} := \sum_{g \in S_5} P_g^\top (F_1^\top F_1) P_g \in \ZZ^{16\times 16},
+\]
+with $\bar{Q}_t = Q_{\mathrm{sum},t} / (120 D_g^2) \succeq 0$. Every denominator divides $7! \cdot D_g^2 = 504{,}000{,}000{,}000 =: \mathrm{DEN}$ exactly (since $21 \mid 5040$ and $42 \cdot 120 = 5040$), yielding:
+\begin{align*}
+  \max_{i \in [26]} \bar{Q}_0[i,i],\; \max_{j \in [16]} \bar{Q}_1[j,j] &\le \frac{6{,}947}{10{,}000} = 0.6947 =: K_{56},\\
+  \max_{H \in \mathcal{F}_7(H_4^5)} B_7(H) &= \frac{196{,}443{,}495{,}360}{504{,}000{,}000{,}000} = \frac{9{,}744{,}221}{25{,}000{,}000} = 0.38976884.
+\end{align*}
+The entire zero-float JSON certificate \texttt{certs/cert\_turan\_h4\_5.json} is only $1{,}253$ bytes (SHA-256 \texttt{7810ea395a1a2799c86100608cbe8768285a14e368f756c7648960bd028efd9d}).
+
+All artifacts are archived under the MIT license at \url{https://github.com/lluiseriksson/turan-h4-5uniform} and continuously audited on Ubuntu CI across three independent layers:
+\begin{enumerate}
+  \item \textbf{Exhaustive Zero-Float Verifier} (\texttt{verify/verify\_zero\_float.py}, $\sim 1\,\mathrm{s}$): Self-audits its Python AST (zero floats, zero true division \texttt{/}, strict stdlib whitelist); exhaustively scans all $2^{21}$ 7-graphs from scratch to confirm $236{,}926$ labeled $H_4^5$-free 7-graphs and $150$ $S_7$-orbits ($\max e_7 = 10$); reconstructs $Q_{\mathrm{sum},0}$ and $Q_{\mathrm{sum},1}$ in arbitrary-precision integer arithmetic; checks all PSD diagonals $\le 6947/10000$; and confirms $\max_{H \in \mathcal{F}_7} B_7(H) = 9{,}744{,}221 / 25{,}000{,}000$ across all $150$ orbits.
+  \item \textbf{Cross-Validation Auditor} (\texttt{verify\_cross\_and\_invariance.py} in \texttt{verify/}, $\sim 4\,\mathrm{s}$): Independently verifies $N_7 = 150$ via Burnside's Lemma over the $15$ conjugacy classes of $S_7$; verifies full 120-permutation $S_5$-invariance of $Q_{\mathrm{sum},0}$ and $Q_{\mathrm{sum},1}$; checks exact \texttt{fractions.Fraction} equalities $S_{56}^{\mathrm{all}} = \alpha S_{56}^{\mathrm{disj}} + (1-\alpha) S_{56}^{\mathrm{ov}}$, $S_{56}^{\mathrm{all}} \ge 0$, and~\eqref{eq:avg-id} (\emph{both} LHS and independent RHS over all $\binom{n}{7}$ seven-subsets) at $n = 7$ (all $4$ $e=10$ extremals + $60/60$ $S_7$-permutations), $n = 8$, and $n = 9$; and verifies all finite-$n$ crossovers through $n = 1000$.
+  \item \textbf{Zero-Dependency Lean~4.31.0 Formalization} (\texttt{lean/TuranH4FiveUniform/}): Compiles with \texttt{0 sorry}, \texttt{0 admit}, \texttt{0 native\_decide}, and standard axioms only (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), formally proving Gram PSD-by-construction, the single-term finite-$n$ envelope deduction, sharp all-$n$ envelope thresholds ($n \ge 18, 74, 139, 571$), unconditional all-$n$ domination over Markstr\"om--Thomassen~\eqref{eq:mt21} for every $n \ge 8$, unconditional all-$n$ KNS/Sch\"onheim domination $T_{3,\mathrm{cert}}(n) > T_{3,\mathrm{KNS}}(n)$ for \emph{every integer $n \ge 17$} (via shifted-ratio monotonicity at $n \ge 25$ plus single-pass checking on $[17, 24]$), unconditional all-$n$ domination $T_{3,\mathrm{cert}}(n) > \lceil \frac{3}{5}\binom{n}{5}\rceil$ for \emph{every integer $n \ge 74$}, and all milestone integer entries in Table~\ref{tab:milestones}.
+\end{enumerate}
+
+\section{Finite-$n$ 3-Fold Covering Design Table and Open Problems}
+
+Table~\ref{tab:milestones} records exact certified milestone bounds for $\ex(n, H_4^5)$ and 3-fold covering designs $T_3(n, 6, 5) = C_3(n, n-5, n-6)$, compared against both the iterated KNS/Sch\"onheim sequence from $T_3(8,6,5)=30$ and Sidorenko's asymptotic baseline $\lceil \frac{3}{5}\binom{n}{5} \rceil$.
+
+\begin{table}[t]
+  \centering
+  \caption{Exact certified finite-$n$ bounds on $\ex(n, H_4^5)/\binom{n}{5}$ and 3-fold covering designs $T_3(n,6,5) = C_3(n, n-5, n-6)$ versus iterated KNS/Sch\"onheim (from $T_3(8,6,5)=30$) and Sidorenko's asymptotic $\lceil \frac{3}{5}\binom{n}{5}\rceil$. All $T_{3,\mathrm{cert}}(n)$ and $\lceil \frac{3}{5}\binom{n}{5}\rceil$ entries, $T_{3,\mathrm{KNS}}(17)$ and $T_{3,\mathrm{KNS}}(25)$, and both unconditional all-$n$ domination theorems ($n \ge 17$ over KNS and $n \ge 74$ over $\lceil \frac{3}{5}\binom{n}{5}\rceil$) are formally proved in Lean~4.31.0.}
+  \label{tab:milestones}
+  \small
+  \setlength{\tabcolsep}{5.0pt}
+  \begin{tabular}{@{}rrrrrr@{}}
+    \toprule
+    $n$ & $\operatorname{env}(n)$ & $T_{3,\mathrm{cert}}(n)$ & $T_{3,\mathrm{KNS}}(n)$ & $\lceil \frac{3}{5}\binom{n}{5}\rceil$ & Gain vs.\ Sidorenko \\
+    \midrule
+    $17$   & $0.45292339$ & $3{,}386$                    & $3{,}358$                    & $3{,}713$                    & $+28$ (vs.\ KNS) \\
+    $25$   & $0.42633200$ & $30{,}479$                   & $28{,}840$                   & $31{,}878$                   & $+1{,}639$ (vs.\ KNS) \\
+    $50$   & $0.40555748$ & $1{,}259{,}482$              & $1{,}150{,}186$              & $1{,}271{,}256$              & $+109{,}296$ (vs.\ KNS) \\
+    $74$   & $0.39998502$ & $9{,}665{,}500$              & $8{,}744{,}802$              & $9{,}665{,}259$              & $+241$ \\
+    $100$  & $0.39715927$ & $45{,}386{,}384$             & $40{,}870{,}600$             & $45{,}172{,}512$             & $+213{,}872$ \\
+    $200$  & $0.39334977$ & $1{,}538{,}252{,}686$        & $1{,}376{,}503{,}902$        & $1{,}521{,}390{,}024$        & $+16{,}862{,}662$ \\
+    $500$  & $0.39117512$ & $155{,}399{,}317{,}498$      & $138{,}562{,}226{,}374$      & $153{,}146{,}812{,}560$      & $+2{,}252{,}504{,}938$ \\
+    $1000$ & $0.39046773$ & $5{,}028{,}818{,}726{,}174$  & $4{,}478{,}756{,}189{,}108$  & $4{,}950{,}174{,}750{,}120$  & $+78{,}643{,}976{,}054$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+We conclude with three concrete open problems motivated by this result:
+\begin{openproblem}[Higher-Order $N=8$ Flag Algebra for $H_4^5$]
+Our pure $N=7$ certificate hits $0.38976884$ with $K_{35} = 0$, leaving a wide gap to Sidorenko's circular lower bound $e_{5,3} \approx 0.16888$. Can a selective $N=8$ Total-Edge Flag Algebra (targeting the tight orbits of $e_7 \in \{0, 3, 4, 6, 9, 10\}$) push $\pi(H_4^5)$ below $1/3$?
+\end{openproblem}
+
+\begin{openproblem}[Breaking Sidorenko's $1/5$ and $3/5$ Barriers on $H_3^5$ and $H_5^5 = K_6^{(5)-}$]
+Pure $N=7$ flag algebras stop right at Sidorenko's 1982 bounds $1/5$ for $H_3^5$ ($N_7 = 29$) and $3/5$ for $K_6^{(5)-} = H_5^5$ ($N_7 = 510$). Can $N=8$ Total-Edge Flag Algebras with generalized $(3,4)$- and $(1,2)$-transversals break both 44-year barriers?
+\end{openproblem}
+
+\begin{openproblem}[Improved Lower-Bound Constructions for $\pi(H_4^5)$]
+Can multi-partite recursive blowups or algebraic constructions improve the best known lower bound on $\pi(H_4^5)$ beyond Sidorenko's circular value $e_{5,3} \approx 0.16888$ toward $1/4$?
+\end{openproblem}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

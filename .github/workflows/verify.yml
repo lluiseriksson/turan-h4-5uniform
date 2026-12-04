@@ -1,0 +1,45 @@
+name: Verify H_4^5 Certificate and Lean 4 Proofs
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  python-zero-float-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run exhaustive zero-float verifier #1
+        run: python3 -u verify/verify_zero_float.py certs/cert_turan_h4_5.json
+      - name: Run independent Burnside & finite-n averaging verifier #2
+        run: python3 -u verify/verify_cross_and_invariance.py certs/cert_turan_h4_5.json
+
+  lean4-build-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.31.0
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Audit zero sorry/admit/native_decide/axiom
+        run: |
+          ! grep -rnE '\b(sorry|admit|native_decide|axiom)\b' lean/TuranH4FiveUniform/ lean/TuranH4FiveUniform.lean
+      - name: Build Lean 4 library
+        working-directory: lean
+        run: lake build
+      - name: Verify standard axioms only
+        working-directory: lean
+        run: |
+          lake env lean --stdin <<'EOF'
+          import TuranH4FiveUniform
+          #print axioms TuranH4FiveUniform.ourExCert_lt_mt21Ex_all_n
+          #print axioms TuranH4FiveUniform.ourT3Cert_gt_knsT3_all_n
+          #print axioms TuranH4FiveUniform.ourT3Cert_gt_sidT3_all_n_ge_74
+          #print axioms TuranH4FiveUniform.single_term_envelope_of_bound
+          EOF
