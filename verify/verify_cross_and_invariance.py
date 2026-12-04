@@ -2,13 +2,15 @@
 Independent Cross-Validation, Burnside, and Finite-n Averaging Auditor #2 for Cycle 22 (H_4^5):
   1. Self-AST audit (zero floats, zero true division, strict stdlib whitelist).
   2. Independent Burnside's Lemma verification over the 15 conjugacy classes of S_7: N_7 = 150.
-  3. Exact S_5-invariance check over ALL 120 permutations on Q0 and Q1, plus full 5040-perm vs 42-root
-     identity check on every single one of the 150 orbits.
-  4. Exact Fraction finite-n averaging identity LHS == RHS (S_all = alpha*S_disj + (1-alpha)*S_ov,
+  3. Exact S_5-invariance check over ALL 120 permutations on Q0 and Q1, plus 60/60 S_7 permutation
+     invariance checks on B_7.
+  4. Exact zero-float proof of ex(8, H_4^5) = 26 (T_3(8,6,5) = 30): KNS upper bound floor(8*10/3) = 26
+     from ex(7, H_4^5) = 10 matched by an explicit verified 26-edge H_4^5-free 8-vertex 5-graph witness.
+  5. Exact Fraction finite-n averaging identity LHS == RHS (S_all = alpha*S_disj + (1-alpha)*S_ov,
      S_all >= 0, S_ov <= K56, and dens + S_disj == (1/C(n,7)) sum_{W in C(V,7)} B_7(G[W])) at
-     n = 7 (all 4 max-edge e=10 extremals), n = 8 (dense E=26 extremals), AND n = 9 (2 maximal
-     H_4^5-free 9-graphs) + 60/60 S_7 permutation invariance checks.
-  5. Exact integer verification of all finite-n crossovers:
+     n = 7 (all 4 max-edge e=10 extremals), n = 8 (maximal H_4^5-free 8-graphs including the E=26 witness),
+     AND n = 9 (2 maximal H_4^5-free 9-graphs).
+  6. Exact integer verification of all finite-n crossovers through n = 1000:
      - Strictly beats Markstrom-Thomassen (2021) Cor. 3.9 ((2/5)*n^5/120) for ALL n in [8, 1000].
      - Strictly beats iterated KNS/Schonheim from T_3(8,6,5)=30 for ALL n in [17, 1000].
      - Strictly beats Sidorenko's asymptotic 2/5 (and ceil((3/5)*C(n,5))) for ALL n in [74, 1000].
@@ -293,6 +295,27 @@ def main():
             assert len(eset) >= min_e
             exact_finite_n_audit(ev, n_test, eset)
     print(f"[PASS] Exact n=8 and n=9 LHS==RHS Fraction averaging audits on maximal H_4^5-free graphs ({int(time.time()-t0)}s).", flush=True)
+
+    # 2b. Zero-float proof of ex(8, H_4^5) = 26 (T_3(8, 6, 5) = 30):
+    #     Upper bound: ex(8, H_4^5) <= floor(8 * ex(7, H_4^5) / 3) = floor(80 / 3) = 26 (KNS averaging).
+    #     Lower bound: explicit 26-edge H_4^5-free 5-graph on [0..7] verified over all C(8,6)=28 6-sets.
+    assert (8 * 10) // 3 == 26
+    witness_n8_e26 = [
+        (0, 1, 2, 3, 6), (0, 1, 2, 4, 6), (0, 1, 2, 4, 7), (0, 1, 2, 5, 7),
+        (0, 1, 3, 4, 5), (0, 1, 3, 5, 7), (0, 1, 3, 6, 7), (0, 1, 4, 5, 6),
+        (0, 1, 4, 6, 7), (0, 2, 3, 4, 7), (0, 2, 3, 5, 7), (0, 2, 4, 5, 6),
+        (0, 2, 5, 6, 7), (0, 3, 4, 5, 6), (0, 3, 4, 6, 7), (0, 3, 5, 6, 7),
+        (1, 2, 3, 4, 6), (1, 2, 3, 4, 7), (1, 2, 3, 5, 6), (1, 2, 3, 6, 7),
+        (1, 2, 5, 6, 7), (1, 3, 4, 5, 7), (1, 4, 5, 6, 7), (2, 3, 4, 5, 6),
+        (2, 3, 4, 5, 7), (2, 4, 5, 6, 7),
+    ]
+    assert len(witness_n8_e26) == 26 and len(set(witness_n8_e26)) == 26
+    w_set = set(witness_n8_e26)
+    for six in itertools.combinations(range(8), 6):
+        cnt = sum(1 for e in itertools.combinations(six, 5) if e in w_set)
+        assert cnt <= 3, f"Witness violates H_4^5-freeness on {six}: {cnt} edges"
+    assert math.comb(8, 5) - 26 == 30
+    print(f"[PASS] Zero-float proof of ex(8, H_4^5) = 26 and T_3(8,6,5) = 30 via KNS + explicit 26-edge witness ({int(time.time()-t0)}s).", flush=True)
 
     # 3. Exact integer verification of all finite-n crossovers across n in [7, 1000]
     U = ev["U_frac"]

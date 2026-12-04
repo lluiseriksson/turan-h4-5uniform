@@ -82,7 +82,7 @@ labels = [
     "Link from $H_4^4$\n(Eriksson 2026)",
     "$T_3(8,6,5) = 30$\n+ KNS limit",
     "Sidorenko (1982)\n$2/5 = 0.4000$",
-    "This work ($N=7$)\nLean 4 kernel cert.",
+    "This work ($N=7$)\nExact zero-float cert.",
 ]
 vals = [
     0.500000,

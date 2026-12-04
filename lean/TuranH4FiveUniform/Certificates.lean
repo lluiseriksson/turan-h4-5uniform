@@ -265,11 +265,13 @@ theorem ourT3Cert_gt_sidT3_all_n_ge_74 (n : Nat) (hn : n ≥ 74) : ourT3Cert n >
 
 /-! ## 6. Exact Milestone Integer Values for T_3(n, 6, 5) = C_3(n, n-5, n-6) -/
 
-theorem milestone_T3_17   : ourT3Cert 17   = 3386           ∧ knsT3 17 = 3358    := ⟨by decide, knsT3_17_val⟩
-theorem milestone_T3_25   : ourT3Cert 25   = 30479          ∧ knsT3 25 = 28840   := ⟨by decide, knsT3_25_val⟩
-theorem milestone_T3_50   : ourT3Cert 50   = 1259482        := by decide
-theorem milestone_T3_74   : ourT3Cert 74   = 9665500        ∧ sidT3 74 = 9665259 := by decide
-theorem milestone_T3_100  : ourT3Cert 100  = 45386384       ∧ sidT3 100 = 45172512 := by decide
+theorem milestone_T3_17   : ourT3Cert 17   = 3386           ∧ knsT3 17 = 3358        ∧ sidT3 17 = 3713       := ⟨by decide, knsT3_17_val, by decide⟩
+theorem milestone_T3_25   : ourT3Cert 25   = 30479          ∧ knsT3 25 = 28840       ∧ sidT3 25 = 31878      := ⟨by decide, knsT3_25_val, by decide⟩
+theorem milestone_T3_50   : ourT3Cert 50   = 1259482        ∧ knsT3 50 = 1150186     ∧ sidT3 50 = 1271256    := by decide
+set_option maxRecDepth 2000 in
+theorem milestone_T3_74   : ourT3Cert 74   = 9665500        ∧ knsT3 74 = 8744802     ∧ sidT3 74 = 9665259    := by decide
+set_option maxRecDepth 4000 in
+theorem milestone_T3_100  : ourT3Cert 100  = 45386384       ∧ knsT3 100 = 40870600   ∧ sidT3 100 = 45172512  := by decide
 theorem milestone_T3_200  : ourT3Cert 200  = 1538252686     ∧ sidT3 200 = 1521390024 := by decide
 theorem milestone_T3_500  : ourT3Cert 500  = 155399317498   ∧ sidT3 500 = 153146812560 := by decide
 theorem milestone_T3_1000 : ourT3Cert 1000 = 5028818726174  ∧ sidT3 1000 = 4950174750120 := by decide
